@@ -40,4 +40,5 @@ Files in `../src` are compiled twice: by the .NET Framework compiler on Windows 
 - macOS does not tell apps when another app shows the busy pointer, so the kitten never plays its loading pose by itself.
 - macOS cannot replace the pointer for all apps. A toy hides the pointer and draws itself in its place, so it also covers the text and resize pointers. Hiding uses a private system property; if a future macOS drops it, only the toys stop working.
 - "Hide in screenshots" works with older capture tools only. Recent versions of macOS may capture the kitten anyway.
+- Shakes of the pointer are measured in points rather than pixels and may be up to 900 points wide, so they work on Retina displays.
 - Settings are kept in `~/Library/Application Support/PawCursor/settings.txt`, in the same format.

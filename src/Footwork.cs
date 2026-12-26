@@ -109,6 +109,7 @@ internal sealed class ShakeDetector
     V start,last,axis;
     double since,changed,total,previousLength,blocked;
     int hard;
+    public double Reach=320;
     public int Count {get;private set;}
     public V Middle {get;private set;}
     public double Width {get;private set;}
@@ -132,7 +133,7 @@ internal sealed class ShakeDetector
             double duration=Math.Max(.01,t-since);
             double speed=len/duration;
             bool aligned=delta.Unit(axis).Dot(stroke.Unit(axis))<-.72;
-            if(!aligned||duration>.36||speed<40||len>320)
+            if(!aligned||duration>.36||speed<40||len>Reach)
             {
                 Clear(last,t);
             }

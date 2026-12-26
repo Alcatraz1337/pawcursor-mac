@@ -7,6 +7,8 @@ internal struct FrameInput
     public double time,dt,x,y,width,height,unit;
     public int press,scroll,volume,toy;
     public bool grab,busy,reset,fastRest,toyReaction;
+    // Optional: pixels per unit in which shakes are measured, and the widest stroke of a shake. 0 keeps the defaults.
+    public double gestureScale,shakeReach;
     public string demo;
 }
 
@@ -44,12 +46,13 @@ internal sealed partial class Kitten
     bool initialized,standing,fastWake,pouncePreview,jumpLaunched,quickRest,petWasSitting;
     bool approachActive,approachWillPounce,idleQuirkTried,idleQuirkPlaying,restRight;
 
+    double gestureScale=1;
     public void Reset(V point,V pixels,double time)
     {
         path.Reset(point);
         restRight=false;
         restAnchor=point;
-        shakes.Clear(pixels,time);
+        shakes.Clear(pixels/gestureScale,time);
         feet.Reset();
         action=state="idle";
         manual=nextDemo="";
@@ -433,7 +436,7 @@ internal sealed partial class Kitten
             if(restingSleep&&f.scroll==0)
             {
                 fastWake=true;
-                shakes.Clear(pixels,f.time);
+                shakes.Clear(pixels/gestureScale,f.time);
                 Change("wake",.3);
             }
         }
@@ -504,12 +507,12 @@ internal sealed partial class Kitten
             Change("idle",.18);
             startling=false;
         }
-        if(playing||pouncing||petting||stroking||startling||f.scroll!=0||f.grab||manual!="")shakes.Clear(pixels,f.time,.16);
-        int shake=shakes.Push(pixels,f.time);
+        if(playing||pouncing||petting||stroking||startling||f.scroll!=0||f.grab||manual!="")shakes.Clear(pixels/gestureScale,f.time,.16);
+        int shake=shakes.Push(pixels/gestureScale,f.time);
         if(shake>0&&!playing&&!pouncing&&!petting&&!startling)
         {
             Change(shake==2?"spinFall":"purr360",.14);
-            centerOfPlay=Plane(shakes.Middle,f.unit);
+            centerOfPlay=Plane(shakes.Middle*gestureScale,f.unit);
             path.pivoting=false;
             playing=true;
         }
@@ -742,7 +745,7 @@ internal sealed partial class Kitten
         if(willHold)pursuer+=new V(0,0,7.5/Axes.Below);
         bool brake=shakes.Count>=2||action=="purr360";
         if(action=="purr360")pursuer=centerOfPlay;
-        else if(brake)pursuer=Plane(shakes.Middle,f.unit);
+        else if(brake)pursuer=Plane(shakes.Middle*gestureScale,f.unit);
         releaseTime=Math.Max(0,releaseTime-dt);
         bool holdStill=action=="spinFall"||pouncing||petting||startling||rising||waking||
             (!path.pivoting&&watching&&!eventNow&&paw==0&&calling<0);
@@ -1002,6 +1005,8 @@ internal sealed partial class Kitten
         double dt=Ease.Bound(f.dt,.001,.06);
         double unit=f.unit>0?f.unit:1;
         V pixels=new V(f.x,0,f.y);
+        gestureScale=f.gestureScale>0?f.gestureScale:1;
+        if(f.shakeReach>0)shakes.Reach=f.shakeReach;
         V point=Plane(pixels,unit);
         if(!initialized||f.reset)
         {

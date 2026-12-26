@@ -271,6 +271,14 @@ sealed unsafe partial class DesktopCat
         if (!paused) timer.Every(Frame);
     }
 
+    // Shakes are judged in points, so they feel the same on every display. A brisk shake on a Mac easily
+    // spans more than the 320 pixels that Windows allows.
+    partial void AdjustInput(ref FrameInput frame)
+    {
+        frame.gestureScale = dpi;
+        frame.shakeReach = 900;
+    }
+
     Input Sample(CGPoint p)
     {
         double now = clock.Elapsed.TotalSeconds;

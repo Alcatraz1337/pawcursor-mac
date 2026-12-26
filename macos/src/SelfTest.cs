@@ -160,7 +160,9 @@ sealed class SelfTest
         else if (At(8, 14.5)) { var c = app.StudioFrame; Mouse(1, c.X + 640, c.Y + 180); }
         else if (At(9, 14.6)) { var c = app.StudioFrame; Mouse(2, c.X + 640, c.Y + 180); }
         else if (At(10, 15.5)) Capture("studio.png");
-        else if (At(11, 16.5))
+        else if (t > 15.6 && t < 17.6) Mouse(5, 500 + 250 * Math.Sin(t * 25), 250); // wide shakes, 4 a second
+        else if (At(11, 18.5)) Capture("dizzy.png");
+        else if (At(12, 19))
         {
             Console.WriteLine("actions: " + string.Join(" ", states));
             Console.WriteLine("kitten came to rest {0:0} points from the pointer; memory {1} MB", restGap, Process.GetCurrentProcess().WorkingSet64 >> 20);
@@ -168,6 +170,7 @@ sealed class SelfTest
             Require(states.Contains("walk") && states.Contains("run"), "The kitten did not chase the pointer");
             Require(restGap >= 0 && restGap < 150, "The kitten did not reach the pointer");
             Require(costs.Count > 90, "The chase stutters");
+            Require(states.Contains("spinFall"), "Fast shaking did not make the kitten dizzy");
             Require(app.StudioOpen, "Studio did not open");
             Console.WriteLine("SELF-TEST PASSED");
             app.TestQuit();

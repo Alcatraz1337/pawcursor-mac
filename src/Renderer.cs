@@ -23,6 +23,9 @@ partial class DesktopCat
         }
     }
 
+    // Lets a platform tune the input. Windows leaves it as it is.
+    partial void AdjustInput(ref FrameInput frame);
+
     Task<Pose> Render(Input input)
     {
         float unit = scale * dpi;
@@ -47,6 +50,7 @@ partial class DesktopCat
             demo = input.demo
         };
 
+        AdjustInput(ref frame);
         kitten.Step(frame);
 
         int need = unit > 1.85f ? 3 : 2;
