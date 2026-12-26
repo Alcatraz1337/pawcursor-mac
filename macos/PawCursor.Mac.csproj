@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Builds the shared sources in ../src against the macOS host in ./src. Use build.sh for the app and disk image. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>PawCursor</AssemblyName>
+    <RootNamespace>PawCursor</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <PublishAot>true</PublishAot>
+    <InvariantTimezone>true</InvariantTimezone>
+    <OptimizationPreference>Speed</OptimizationPreference>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- Unused fields in the shared sources belong to the Windows build. -->
+    <NoWarn>$(NoWarn);CS0169;CS0414;CS0649;CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/*.cs" />
+    <Compile Include="../src/*.cs" Exclude="../src/Desktop.cs;../src/StudioWindow.cs;../src/CursorToys.cs" LinkBase="shared" />
+    <EmbeddedResource Include="../sounds/*.wav" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>
