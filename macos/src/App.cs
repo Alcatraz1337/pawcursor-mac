@@ -391,9 +391,9 @@ sealed unsafe partial class DesktopCat
         Mac.InstallEventHandler(Mac.GetApplicationEventTarget(), &HotKey, 1, &kind, IntPtr.Zero, out ignored);
         Mac.RegisterEventHotKey(35, 0x800, new Mac.HotKeyId { Signature = 0x50415743, Id = 1 }, Mac.GetApplicationEventTarget(), 0, out ignored); // Option + P
 
-        // Without this, App Nap slows the timer down because the app has no ordinary window.
+        // Without this, App Nap and timer coalescing make the kitten stutter. The display and the Mac may still sleep.
         IntPtr why = ObjC.Text("Animating the kitten");
-        ObjC.Send(ObjC.Send(ObjC.Send(ObjC.Class("NSProcessInfo"), "processInfo"), "beginActivityWithOptions:reason:", (IntPtr)0x00EFFFFF, why), "retain");
+        ObjC.Send(ObjC.Send(ObjC.Send(ObjC.Class("NSProcessInfo"), "processInfo"), "beginActivityWithOptions:reason:", (IntPtr)0xFF00EFFFFFL, why), "retain");
 
         timer = Mac.CFRunLoopTimerCreate(IntPtr.Zero, Mac.CFAbsoluteTimeGetCurrent(), 1, 0, 0, &TimerFired, IntPtr.Zero);
         Mac.CFRunLoopAddTimer(Mac.CFRunLoopGetMain(), timer, Mac.CommonModes);
