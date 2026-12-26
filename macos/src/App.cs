@@ -420,6 +420,7 @@ sealed unsafe partial class DesktopCat
             if (args.Length == 2 && args[0] == "--self-test")
             {
                 SelfTest.Offline(args[1]);
+                Probe.Run();
                 selfTest = new SelfTest(args[1]);
             }
             new DesktopCat().Run();

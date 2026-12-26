@@ -69,6 +69,8 @@ internal sealed unsafe class Overlay
         if (!Visible) Raise();
     }
 
+    public void MoveOnly(double x, double y, double w, double h) { ObjC.Send(window, "setFrame:display:", Flip(new CGRect(x, y, w, h)), false); }
+
     public void Raise()
     {
         ObjC.Send(window, "orderFrontRegardless");
