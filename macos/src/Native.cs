@@ -73,7 +73,6 @@ internal static unsafe class Mac
     [DllImport(CG)] public static extern void CGContextStrokePath(IntPtr c);
     [DllImport(CG)] public static extern void CGContextEOClip(IntPtr c);
     [DllImport(CG)] public static extern void CGContextFillRect(IntPtr c, CGRect r);
-    [DllImport(CG)] public static extern void CGContextFillEllipseInRect(IntPtr c, CGRect r);
     [DllImport(CG)] public static extern void CGContextStrokeEllipseInRect(IntPtr c, CGRect r);
     [DllImport(CG)] public static extern void CGContextDrawImage(IntPtr c, CGRect r, IntPtr image);
     [DllImport(CG)] public static extern void CGContextSetInterpolationQuality(IntPtr c, int q);

@@ -246,13 +246,23 @@ namespace System.Drawing
             Mac.CGContextStrokePath(c);
         }
 
-        public void FillRectangle(Brush b, float x, float y, float w, float h) { Fill(((SolidBrush)b).Color); Mac.CGContextFillRect(c, new CGRect(x, y, w, h)); }
+        public void FillRectangle(Brush b, float x, float y, float w, float h)
+        {
+            using (var path = new GraphicsPath())
+            {
+                path.AddPolygon(new[] { new PointF(x, y), new PointF(x + w, y), new PointF(x + w, y + h), new PointF(x, y + h) });
+                FillPath(b, path);
+            }
+        }
         public void FillRectangle(Brush b, RectangleF r) { FillRectangle(b, r.X, r.Y, r.Width, r.Height); }
         public void DrawRectangle(Pen p, float x, float y, float w, float h)
         {
             DrawPolygon(p, new[] { new PointF(x, y), new PointF(x + w, y), new PointF(x + w, y + h), new PointF(x, y + h) });
         }
-        public void FillEllipse(Brush b, float x, float y, float w, float h) { Fill(((SolidBrush)b).Color); Mac.CGContextFillEllipseInRect(c, new CGRect(x, y, w, h)); }
+        public void FillEllipse(Brush b, float x, float y, float w, float h)
+        {
+            using (var path = new GraphicsPath()) { path.AddEllipse(x, y, w, h); FillPath(b, path); }
+        }
         public void FillEllipse(Brush b, RectangleF r) { FillEllipse(b, r.X, r.Y, r.Width, r.Height); }
         public void DrawEllipse(Pen p, float x, float y, float w, float h) { Stroke(p); Mac.CGContextStrokeEllipseInRect(c, new CGRect(x, y, w, h)); }
         public void DrawEllipse(Pen p, RectangleF r) { DrawEllipse(p, r.X, r.Y, r.Width, r.Height); }
