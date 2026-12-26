@@ -51,8 +51,3 @@ jobs:
         with:
           name: selftest-${{ matrix.os }}
           path: selftest
-      - name: Pictures (temporary)
-        if: always()
-        run: |
-          for f in selftest/*.png; do n=$(basename $f .png); sips -Z 1400 -s format jpeg -s formatOptions 55 $f --out /tmp/$n.jpg >/dev/null; echo "PIC $n $(base64 -i /tmp/$n.jpg | tr -d '\n')"; done
-          ls ~/Library/Logs/DiagnosticReports | tail -5; cat ~/Library/Logs/DiagnosticReports/PawCursor* 2>/dev/null | head -c 6000 || true
