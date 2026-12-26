@@ -23,7 +23,12 @@ jobs:
           path: bin/PawCursor.exe
 
   macos:
-    runs-on: macos-15
+    # Apple silicon and Intel. Each builds the app for both and runs it natively.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -34,7 +39,7 @@ jobs:
         run: macos/build.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: PawCursor-macos
+          name: PawCursor-${{ matrix.os }}
           path: bin/PawCursor-macos.dmg
       - name: Run the packaged app
         run: |
@@ -44,7 +49,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: selftest-macos
+          name: selftest-${{ matrix.os }}
           path: selftest
       - name: Pictures (temporary)
         if: always()
