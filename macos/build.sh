@@ -37,7 +37,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
   <key>CFBundleName</key><string>PawCursor</string>
-  <key>CFBundleIdentifier</key><string>io.github.miniongk.pawcursor</string>
+  <key>CFBundleIdentifier</key><string>io.github.alcatraz1337.pawcursor-mac</string>
   <key>CFBundleExecutable</key><string>PawCursor</string>
   <key>CFBundleIconFile</key><string>icon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
@@ -46,6 +46,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleDevelopmentRegion</key><string>en</string>
   <key>CFBundleLocalizations</key><array><string>en</string><string>zh-Hans</string><string>zh-Hant</string><string>ja</string><string>ko</string></array>
   <key>LSMinimumSystemVersion</key><string>12.0</string>
+  <key>NSHumanReadableCopyright</key><string>Unofficial macOS port by Alcatraz1337. PawCursor © 2026 miniongk, MIT License.</string>
   <key>LSUIElement</key><true/>
   <key>NSHighResolutionCapable</key><true/>
 </dict></plist>

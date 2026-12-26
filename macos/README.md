@@ -1,4 +1,6 @@
-# PawCursor for macOS
+# PawCursor for macOS (unofficial)
+
+An unofficial port of [PawCursor](https://github.com/miniongk/PawCursor) by miniongk, ported by [Alcatraz1337](https://github.com/Alcatraz1337) and released under the same [MIT License](../LICENSE). PawCursor was inspired by Bitan’s [Cat Cursor](https://www.catcursor.space/).
 
 The same kitten as on Windows: motion, coats, effects, sounds, languages and the Studio panel are compiled from the shared files in [`../src`](../src). This folder holds only what macOS needs.
 

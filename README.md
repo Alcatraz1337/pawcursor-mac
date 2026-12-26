@@ -1,3 +1,5 @@
+> **非官方 macOS 移植版。** 本仓库基于 miniongk 的 [PawCursor](https://github.com/miniongk/PawCursor)，由 [Alcatraz1337](https://github.com/Alcatraz1337) 移植到 macOS，并非原项目的官方发布。Mac 版的构建方法与差异见 [macos/README.md](macos/README.md)。以下为原项目说明，其中的下载链接均为 Windows 官方版。
+
 <div align="center">
 
 # 🐾 PawCursor

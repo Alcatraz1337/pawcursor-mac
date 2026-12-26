@@ -1,3 +1,5 @@
+> **Unofficial macOS port.** This repository is based on [PawCursor](https://github.com/miniongk/PawCursor) by miniongk and ported to macOS by [Alcatraz1337](https://github.com/Alcatraz1337). It is not an official release of the original project. See [macos/README.md](macos/README.md) for building and differences. The original README follows; its download links lead to the official Windows version.
+
 <div align="center">
 
 # 🐾 PawCursor
