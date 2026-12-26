@@ -57,11 +57,6 @@ sealed unsafe partial class DesktopCat
     {
         app = this;
         effects = new Effects(false);
-        foreach (int id in new[] { 0, 1, 2, 3, 4 })
-        {
-            Locale loc = Locale.Get(id);
-            loc.HotkeyHint = loc.HotkeyHint.Replace("Alt+P", "\u2325P").Replace("Alt + P", "\u2325P");
-        }
         studio.CoatPicked += id => { coat = id; Changed(); };
         studio.CursorPicked += id => { cursorToy = id; ApplyCursorToy(); Changed(); };
         studio.CustomCursorRequested += PickCustomCursor;
@@ -415,6 +410,12 @@ sealed unsafe partial class DesktopCat
     {
         try
         {
+            ObjC.LoadAppKit();
+            for (int id = 0; id < Locale.Count; id++)
+            {
+                Locale loc = Locale.Get(id);
+                loc.HotkeyHint = loc.HotkeyHint.Replace("Alt+P", "\u2325P");
+            }
             if (args.Length == 2 && args[0] == "--self-test")
             {
                 SelfTest.Offline(args[1]);

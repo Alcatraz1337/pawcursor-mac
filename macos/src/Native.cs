@@ -248,7 +248,8 @@ internal static unsafe class ObjC
         ? NativeLibrary.GetExport(lib, "objc_msgSend_stret") : send;
     static readonly System.Collections.Generic.Dictionary<string, IntPtr> sels = new System.Collections.Generic.Dictionary<string, IntPtr>();
 
-    static ObjC() { NativeLibrary.Load("/System/Library/Frameworks/AppKit.framework/AppKit"); }
+    // Call before anything else: fonts that Core Text makes before AppKit is there crash AppKit later.
+    public static void LoadAppKit() { NativeLibrary.Load("/System/Library/Frameworks/AppKit.framework/AppKit"); }
 
     public static IntPtr Class(string name) { return objc_getClass(name); }
     public static IntPtr Sel(string name)
