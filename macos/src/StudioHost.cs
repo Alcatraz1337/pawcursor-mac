@@ -11,7 +11,7 @@ sealed unsafe partial class StudioWindow : IDisposable
 
     static StudioWindow shown;
     IntPtr window, layer;
-    IntPtr timer;
+    FrameTimer timer;
     Bitmap canvas;
     Graphics canvasGraphics;
     float density = 1f;
@@ -49,8 +49,7 @@ sealed unsafe partial class StudioWindow : IDisposable
         ObjC.Send(layer, "setMasksToBounds:", true);
         ObjC.Send(window, "setContentView:", view);
         ObjC.Send(window, "makeFirstResponder:", view);
-        timer = Mac.CFRunLoopTimerCreate(IntPtr.Zero, Mac.CFAbsoluteTimeGetCurrent() + 1e9, FrameTime, 0, 0, &StageTick, IntPtr.Zero);
-        Mac.CFRunLoopAddTimer(Mac.CFRunLoopGetMain(), timer, Mac.CommonModes);
+        timer = new FrameTimer(&StageTick);
     }
 
     [UnmanagedCallersOnly] static byte Yes(IntPtr self, IntPtr sel) { return 1; }
@@ -91,7 +90,7 @@ sealed unsafe partial class StudioWindow : IDisposable
         DesktopCat.Guard(() => { if ((ushort)ObjC.Send(e, "keyCode") == 53) shown.HidePanel(); });
     }
     [UnmanagedCallersOnly]
-    static void StageTick(IntPtr t, IntPtr context)
+    static void StageTick(IntPtr context)
     {
         DesktopCat.Guard(() =>
         {
@@ -155,7 +154,7 @@ sealed unsafe partial class StudioWindow : IDisposable
         Visible = true;
         ObjC.Send(ObjC.Send(ObjC.Class("NSApplication"), "sharedApplication"), "activateIgnoringOtherApps:", true);
         ObjC.Send(window, "makeKeyAndOrderFront:", IntPtr.Zero);
-        Mac.CFRunLoopTimerSetNextFireDate(timer, Mac.CFAbsoluteTimeGetCurrent());
+        timer.Every(FrameTime);
     }
 
     public void HidePanel()
@@ -163,7 +162,7 @@ sealed unsafe partial class StudioWindow : IDisposable
         if (!Visible) return;
         Visible = false;
         ObjC.Send(window, "orderOut:", IntPtr.Zero);
-        Mac.CFRunLoopTimerSetNextFireDate(timer, Mac.CFAbsoluteTimeGetCurrent() + 1e9);
+        timer.Stop();
     }
 
     void FreeCanvas()

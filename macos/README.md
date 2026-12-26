@@ -27,6 +27,7 @@ The app is signed ad hoc unless `SIGN_IDENTITY` names a Developer ID certificate
 | [StudioHost.cs](src/StudioHost.cs) | Studio window (counterpart of `StudioWindow.cs`) |
 | [Toys.cs](src/Toys.cs) | Toy pointers and laser trail (counterpart of `CursorToys.cs`) |
 | [Overlay.cs](src/Overlay.cs) | Transparent click-through window |
+| [FrameTimer.cs](src/FrameTimer.cs) | Timer that keeps 60 frames a second |
 | [Drawing.cs](src/Drawing.cs) | The part of GDI+ the shared files use, drawn with Quartz |
 | [Sound.cs](src/Sound.cs) | The part of `SoundPlayer` the shared files use |
 | [Native.cs](src/Native.cs) | System calls |

@@ -44,11 +44,6 @@ internal static unsafe class Mac
     [DllImport(CF, CharSet = CharSet.Unicode)] static extern IntPtr CFStringCreateWithCharacters(IntPtr alloc, string s, nint length);
     [DllImport(CF)] public static extern IntPtr CFDictionaryCreate(IntPtr alloc, IntPtr* keys, IntPtr* values, nint count, IntPtr keyCalls, IntPtr valueCalls);
     [DllImport(CF)] public static extern IntPtr CFAttributedStringCreate(IntPtr alloc, IntPtr text, IntPtr attributes);
-    [DllImport(CF)] public static extern double CFAbsoluteTimeGetCurrent();
-    [DllImport(CF)] public static extern IntPtr CFRunLoopGetMain();
-    [DllImport(CF)] public static extern IntPtr CFRunLoopTimerCreate(IntPtr alloc, double first, double interval, ulong flags, nint order, delegate* unmanaged<IntPtr, IntPtr, void> call, IntPtr context);
-    [DllImport(CF)] public static extern void CFRunLoopAddTimer(IntPtr loop, IntPtr timer, IntPtr mode);
-    [DllImport(CF)] public static extern void CFRunLoopTimerSetNextFireDate(IntPtr timer, double at);
 
     [DllImport(CG)] public static extern IntPtr CGColorSpaceCreateDeviceRGB();
     [DllImport(CG)] public static extern IntPtr CGColorSpaceCreateWithName(IntPtr name);
@@ -146,7 +141,6 @@ internal static unsafe class Mac
     public static readonly IntPtr KeyCalls = Export(CF, "kCFTypeDictionaryKeyCallBacks");
     public static readonly IntPtr ValueCalls = Export(CF, "kCFTypeDictionaryValueCallBacks");
     public static readonly IntPtr True = Constant(CF, "kCFBooleanTrue");
-    public static readonly IntPtr CommonModes = Constant(CF, "kCFRunLoopCommonModes");
     public static readonly IntPtr FontKey = Constant(CT, "kCTFontAttributeName");
     public static readonly IntPtr ContextColorKey = Constant(CT, "kCTForegroundColorFromContextAttributeName");
     public static readonly IntPtr DeviceRgb = CGColorSpaceCreateDeviceRGB();

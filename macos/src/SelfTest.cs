@@ -89,7 +89,7 @@ sealed class SelfTest
 
     readonly string folder;
     readonly Stopwatch clock = new Stopwatch();
-    // Seconds of every chase frame: timer lateness, stepping and drawing, showing.
+    // Seconds of every chase frame: time since the last one, stepping and drawing, showing.
     readonly List<double[]> costs = new List<double[]>();
     readonly SortedSet<string> states = new SortedSet<string>();
     int step;
@@ -144,7 +144,7 @@ sealed class SelfTest
         {
             double used = (Process.GetCurrentProcess().TotalProcessorTime - cpu).TotalSeconds / t;
             Console.WriteLine("chase: {0:0} frames/s; CPU {1:0}% of a core", costs.Count / 3.0, used * 100);
-            string[] parts = { "timer late", "step and draw", "show" };
+            string[] parts = { "between frames", "step and draw", "show" };
             for (int i = 0; i < parts.Length; i++)
             {
                 var ms = costs.Select(c => c[i] * 1000).OrderBy(v => v).ToArray();
@@ -167,6 +167,7 @@ sealed class SelfTest
             Console.WriteLine("pointer hidden behind a toy: {0}; Studio open: {1}; coat after the click: {2}", hidden, app.StudioOpen, app.TestCoat);
             Require(states.Contains("walk") && states.Contains("run"), "The kitten did not chase the pointer");
             Require(restGap >= 0 && restGap < 150, "The kitten did not reach the pointer");
+            Require(costs.Count > 90, "The chase stutters");
             Require(app.StudioOpen, "Studio did not open");
             Console.WriteLine("SELF-TEST PASSED");
             app.TestQuit();

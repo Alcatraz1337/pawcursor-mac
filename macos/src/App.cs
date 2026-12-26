@@ -37,7 +37,8 @@ sealed unsafe partial class DesktopCat
     readonly string config = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PawCursor", "settings.txt");
     Overlay overlay;
     LaserOverlay laser;
-    IntPtr timer, nsApp, statusItem;
+    FrameTimer timer;
+    IntPtr nsApp, statusItem;
 
     Bitmap bitmap;
     Graphics bmpGraphics;
@@ -49,7 +50,7 @@ sealed unsafe partial class DesktopCat
     uint monitor;
     bool paused, ready, firstRun, dragging, held, yarn = true, hideFromCapture = true, laserTrail = true, toyReaction = true;
     string customCursorPath = "", demo = "";
-    double last, raise, lastVolumePoll, nextTick;
+    double last, raise, lastVolumePoll, lastTick;
     float volumeLevel = -1;
     CGPoint anchor;
 
@@ -105,7 +106,9 @@ sealed unsafe partial class DesktopCat
             overlay.Hide();
             effects.Stop();
             wheel = clicks = 0;
+            timer.Stop();
         }
+        else timer.Every(Frame);
         ApplyCursorToy();
         studio.SyncState(BuildStudioState(dpi));
     }
@@ -252,7 +255,7 @@ sealed unsafe partial class DesktopCat
     [UnmanagedCallersOnly] static void ItemClicked(IntPtr self, IntPtr sel, IntPtr sender) { Guard(app.ToggleStudio); }
     [UnmanagedCallersOnly] static byte Reopened(IntPtr self, IntPtr sel, IntPtr a, byte windows) { Guard(() => { if (!app.studio.Visible) app.ToggleStudio(); }); return 0; }
     [UnmanagedCallersOnly] static void Quitting(IntPtr self, IntPtr sel, IntPtr note) { Guard(app.Shutdown); }
-    [UnmanagedCallersOnly] static void TimerFired(IntPtr t, IntPtr context) { Guard(app.Tick); }
+    [UnmanagedCallersOnly] static void TimerFired(IntPtr context) { Guard(app.Tick); }
 
     void Shutdown()
     {
@@ -265,12 +268,7 @@ sealed unsafe partial class DesktopCat
     // A calm kitten is drawn less often; input ends the wait at once.
     void Wake()
     {
-        if (nextTick > clock.Elapsed.TotalSeconds + Frame) Schedule(0);
-    }
-    void Schedule(double wait)
-    {
-        nextTick = clock.Elapsed.TotalSeconds + wait;
-        Mac.CFRunLoopTimerSetNextFireDate(timer, Mac.CFAbsoluteTimeGetCurrent() + wait);
+        if (!paused) timer.Every(Frame);
     }
 
     Input Sample(CGPoint p)
@@ -308,8 +306,9 @@ sealed unsafe partial class DesktopCat
 
     void Tick()
     {
-        if (paused) { Schedule(.16); return; }
-        double began = clock.Elapsed.TotalSeconds, late = began - nextTick;
+        if (paused) return;
+        double began = clock.Elapsed.TotalSeconds, gap = began - lastTick;
+        lastTick = began;
         CGPoint p = Mac.Pointer();
         if (!ready || count % 100 == 0 || !new CGRect(area.X / dpi, area.Y / dpi, area.Width / dpi, area.Height / dpi).Contains(p.X, p.Y) || MovedDisplay(p))
             ReadDisplays(p);
@@ -329,10 +328,10 @@ sealed unsafe partial class DesktopCat
             raise = input.time + 3;
         }
         count++;
-        if (selfTest != null) selfTest.Observe(this, pose.state, p, new CGPoint(kitten.x / dpi + area.X / dpi, kitten.y / dpi + area.Y / dpi), new[] { late, drawn - began, clock.Elapsed.TotalSeconds - drawn });
+        if (selfTest != null) selfTest.Observe(this, pose.state, p, new CGPoint(kitten.x / dpi + area.X / dpi, kitten.y / dpi + area.Y / dpi), new[] { gap, drawn - began, clock.Elapsed.TotalSeconds - drawn });
         bool calm = (pose.state == "idle" || pose.state == "sit") && input.press == 0 && input.scroll == 0 && !input.grab;
         double wait = toyShown ? Frame : pose.state == "sleep" ? .048 : calm ? .022 : Frame;
-        Schedule(Math.Max(.001, wait - (clock.Elapsed.TotalSeconds - began)));
+        timer.Every(wait);
     }
 
     CGRect display;
@@ -391,12 +390,12 @@ sealed unsafe partial class DesktopCat
         Mac.InstallEventHandler(Mac.GetApplicationEventTarget(), &HotKey, 1, &kind, IntPtr.Zero, out ignored);
         Mac.RegisterEventHotKey(35, 0x800, new Mac.HotKeyId { Signature = 0x50415743, Id = 1 }, Mac.GetApplicationEventTarget(), 0, out ignored); // Option + P
 
-        // Without this, App Nap and timer coalescing make the kitten stutter. The display and the Mac may still sleep.
+        // Without this, App Nap slows the kitten down, as the app has no ordinary window. The Mac may still sleep.
         IntPtr why = ObjC.Text("Animating the kitten");
-        ObjC.Send(ObjC.Send(ObjC.Send(ObjC.Class("NSProcessInfo"), "processInfo"), "beginActivityWithOptions:reason:", (IntPtr)0xFF00EFFFFFL, why), "retain");
+        ObjC.Send(ObjC.Send(ObjC.Send(ObjC.Class("NSProcessInfo"), "processInfo"), "beginActivityWithOptions:reason:", (IntPtr)0x00EFFFFF, why), "retain");
 
-        timer = Mac.CFRunLoopTimerCreate(IntPtr.Zero, Mac.CFAbsoluteTimeGetCurrent(), 1, 0, 0, &TimerFired, IntPtr.Zero);
-        Mac.CFRunLoopAddTimer(Mac.CFRunLoopGetMain(), timer, Mac.CommonModes);
+        timer = new FrameTimer(&TimerFired);
+        timer.Every(Frame);
         if (firstRun)
         {
             SaveOptions();
@@ -420,7 +419,6 @@ sealed unsafe partial class DesktopCat
             if (args.Length == 2 && args[0] == "--self-test")
             {
                 SelfTest.Offline(args[1]);
-                Probe.Run();
                 selfTest = new SelfTest(args[1]);
             }
             new DesktopCat().Run();
