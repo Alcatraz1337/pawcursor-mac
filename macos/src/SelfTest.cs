@@ -89,7 +89,8 @@ sealed class SelfTest
 
     readonly string folder;
     readonly Stopwatch clock = new Stopwatch();
-    readonly List<double> costs = new List<double>();
+    // Seconds of every chase frame: timer lateness, stepping and drawing, showing.
+    readonly List<double[]> costs = new List<double[]>();
     readonly SortedSet<string> states = new SortedSet<string>();
     int step;
     double restGap = -1;
@@ -118,7 +119,7 @@ sealed class SelfTest
         return true;
     }
 
-    public void Observe(DesktopCat app, string state, CGPoint pointer, CGPoint kitten, double cost)
+    public void Observe(DesktopCat app, string state, CGPoint pointer, CGPoint kitten, double[] cost)
     {
         if (!clock.IsRunning)
         {
@@ -127,7 +128,7 @@ sealed class SelfTest
         }
         double t = clock.Elapsed.TotalSeconds;
         states.Add(state);
-        if (t < 9) costs.Add(cost * 1000);
+        if (t > 1 && t < 4) costs.Add(cost);
 
         if (t < 1) Mouse(5, 200, 300);
         else if (t < 3) Mouse(5, 200 + (t - 1) * 60, 300);
@@ -142,9 +143,13 @@ sealed class SelfTest
         else if (At(3, 9.5))
         {
             double used = (Process.GetCurrentProcess().TotalProcessorTime - cpu).TotalSeconds / t;
-            costs.Sort();
-            Console.WriteLine("frames {0}, {1:0.0}/s; median {2:0.00} ms, 95% {3:0.00} ms; CPU {4:0}% of a core",
-                costs.Count, costs.Count / 9.0, costs[costs.Count / 2], costs[costs.Count * 95 / 100], used * 100);
+            Console.WriteLine("chase: {0:0} frames/s; CPU {1:0}% of a core", costs.Count / 3.0, used * 100);
+            string[] parts = { "timer late", "step and draw", "show" };
+            for (int i = 0; i < parts.Length; i++)
+            {
+                var ms = costs.Select(c => c[i] * 1000).OrderBy(v => v).ToArray();
+                Console.WriteLine("  {0}: median {1:0.00} ms, 95% {2:0.00} ms", parts[i], ms[ms.Length / 2], ms[ms.Length * 95 / 100]);
+            }
             app.TestToy(CursorToys.Laser);
         }
         else if (t > 9.6 && t < 11) Mouse(5, 700 + 90 * Math.Sin(t * 9), 450);

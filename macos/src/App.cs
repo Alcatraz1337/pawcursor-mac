@@ -309,7 +309,7 @@ sealed unsafe partial class DesktopCat
     void Tick()
     {
         if (paused) { Schedule(.16); return; }
-        double began = clock.Elapsed.TotalSeconds;
+        double began = clock.Elapsed.TotalSeconds, late = began - nextTick;
         CGPoint p = Mac.Pointer();
         if (!ready || count % 100 == 0 || !new CGRect(area.X / dpi, area.Y / dpi, area.Width / dpi, area.Height / dpi).Contains(p.X, p.Y) || MovedDisplay(p))
             ReadDisplays(p);
@@ -317,6 +317,7 @@ sealed unsafe partial class DesktopCat
         input.reset = !ready;
         ready = true;
         Pose pose = Render(input).Result;
+        double drawn = clock.Elapsed.TotalSeconds;
         effects.Step(pose.state, input.time, coat == 1, pose.hit, pose.voice);
         overlay.Present(bitmap, pose.origin.X / dpi, pose.origin.Y / dpi, dpi);
         bool toyShown = cursorToy != CursorToys.Default;
@@ -328,7 +329,7 @@ sealed unsafe partial class DesktopCat
             raise = input.time + 3;
         }
         count++;
-        if (selfTest != null) selfTest.Observe(this, pose.state, p, new CGPoint(kitten.x / dpi + area.X / dpi, kitten.y / dpi + area.Y / dpi), clock.Elapsed.TotalSeconds - began);
+        if (selfTest != null) selfTest.Observe(this, pose.state, p, new CGPoint(kitten.x / dpi + area.X / dpi, kitten.y / dpi + area.Y / dpi), new[] { late, drawn - began, clock.Elapsed.TotalSeconds - drawn });
         bool calm = (pose.state == "idle" || pose.state == "sit") && input.press == 0 && input.scroll == 0 && !input.grab;
         double wait = toyShown ? Frame : pose.state == "sleep" ? .048 : calm ? .022 : Frame;
         Schedule(Math.Max(.001, wait - (clock.Elapsed.TotalSeconds - began)));
