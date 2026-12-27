@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Imaging;
+using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
 
@@ -199,6 +200,8 @@ sealed unsafe partial class DesktopCat
         if (selfTest != null) hideFromCapture = false; // so that it can take pictures
         int volume = 35;
         lang = Locale.Detect();
+        // macOS names both script and region. Simplified Chinese in Hong Kong is zh-Hans-HK, which Detect takes for Traditional.
+        if (CultureInfo.CurrentUICulture.Name.StartsWith("zh-Hans", StringComparison.OrdinalIgnoreCase)) lang = 0;
         firstRun = selfTest == null && !File.Exists(config);
         if (selfTest == null && !firstRun)
         {
