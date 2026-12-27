@@ -329,10 +329,10 @@ sealed unsafe partial class DesktopCat
         Pose pose = Render(input).Result;
         double drawn = clock.Elapsed.TotalSeconds;
         effects.Step(pose.state, input.time, coat == 1, pose.hit, pose.voice);
-        overlay.Present(bitmap, pose.origin.X / dpi, pose.origin.Y / dpi, dpi);
+        overlay.Present(bitmap, pose.origin.X / dpi, pose.origin.Y / dpi, dpi, display);
         bool toyShown = cursorToy != CursorToys.Default;
-        CursorToys.Step(p, dpi, hideFromCapture);
-        laser.Step(input.pointer, input.time, dpi, cursorToy == CursorToys.Laser && laserTrail, hideFromCapture);
+        CursorToys.Step(p, dpi, display, hideFromCapture);
+        laser.Step(input.pointer, input.time, dpi, display, cursorToy == CursorToys.Laser && laserTrail, hideFromCapture);
         if (input.time > raise)
         {
             overlay.Raise();

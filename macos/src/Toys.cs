@@ -74,13 +74,13 @@ internal static unsafe partial class CursorToys
     }
 
     // Follows the pointer. Other apps may bring the arrow back, so this also hides it again.
-    public static void Step(CGPoint p, float scale, bool hideFromCapture)
+    public static void Step(CGPoint p, float scale, CGRect screen, bool hideFromCapture)
     {
         if (currentId == Default) return;
         Draw(scale);
         if (overlay == null) overlay = new Overlay(0);
         overlay.SetCaptureHide(hideFromCapture);
-        overlay.Present(toy, p.X - hotspot.X / scale, p.Y - hotspot.Y / scale, scale);
+        overlay.Present(toy, p.X - hotspot.X / scale, p.Y - hotspot.Y / scale, scale, screen);
         if ((hides == 0 || isVisible() != 0) && Mac.CGDisplayHideCursor(Mac.CGMainDisplayID()) == 0) hides++;
     }
 
@@ -132,7 +132,7 @@ internal sealed partial class LaserOverlay : IDisposable
     }
 
     // Coordinates are in pixels of the current display, as on Windows.
-    public void Step(Point cursorPos, double time, float dpi, bool enabled, bool hideFromCapture)
+    public void Step(Point cursorPos, double time, float dpi, CGRect screen, bool enabled, bool hideFromCapture)
     {
         if (!enabled) { HideOverlay(); return; }
         int ox, oy, w, h;
@@ -142,7 +142,7 @@ internal sealed partial class LaserOverlay : IDisposable
         bmpG = Graphics.FromImage(bmp);
         DrawTrail(cursorPos, time, dpi, ox, oy);
         overlay.SetCaptureHide(hideFromCapture);
-        overlay.Present(bmp, ox / dpi, oy / dpi, dpi);
+        overlay.Present(bmp, ox / dpi, oy / dpi, dpi, screen);
     }
 
     public void Dispose()

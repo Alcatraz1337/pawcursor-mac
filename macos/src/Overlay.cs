@@ -58,13 +58,29 @@ internal sealed unsafe class Overlay
     }
 
     // The bitmap has `scale` pixels per point. The position is in points from the top left.
-    public void Present(Bitmap b, double x, double y, double scale)
+    // Only the part on `screen` is shown: macOS keeps misplacing a window that reaches onto a second display,
+    // which looks like flicker.
+    public void Present(Bitmap b, double x, double y, double scale, CGRect screen)
     {
+        double w = b.Width / scale, h = b.Height / scale;
+        var part = new CGRect(0, 0, 1, 1); // of the bitmap, from its bottom left
+        if (x < screen.X || y < screen.Y || x + w > screen.X + screen.Width || y + h > screen.Y + screen.Height)
+        {
+            // AppKit moves windows to whole points in this way. Doing it first keeps the cut from stretching the picture.
+            x = Math.Floor(x);
+            y = Math.Ceiling(y);
+            double left = Math.Max(x, screen.X), right = Math.Min(x + w, screen.X + screen.Width);
+            double top = Math.Max(y, screen.Y), bottom = Math.Min(y + h, screen.Y + screen.Height);
+            if (right - left < 1 || bottom - top < 1) { Hide(); return; }
+            part = new CGRect((left - x) / w, (y + h - bottom) / h, (right - left) / w, (bottom - top) / h);
+            x = left; y = top; w = right - left; h = bottom - top;
+        }
         IntPtr transaction = ObjC.Class("CATransaction");
         ObjC.Send(transaction, "begin");
         ObjC.Send(transaction, "setDisableActions:", true);
         SetContents(layer, b);
-        ObjC.Send(window, "setFrame:display:", Flip(new CGRect(x, y, b.Width / scale, b.Height / scale)), false);
+        ObjC.Send(layer, "setContentsRect:", part);
+        ObjC.Send(window, "setFrame:display:", Flip(new CGRect(x, y, w, h)), false);
         ObjC.Send(transaction, "commit");
         if (!Visible) Raise();
     }
